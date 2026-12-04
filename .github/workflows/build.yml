@@ -13,8 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install ninja & unzip
-        run: sudo apt-get update && sudo apt-get install -y ninja-build unzip curl
+      - name: Install ninja, unzip & curl
+        run: sudo apt-get update && sudo apt-get install -y ninja-build unzip curl git
+
+      - name: Fetch Dear ImGui
+        run: |
+          git clone --depth 1 https://github.com/ocornut/imgui.git app/src/main/cpp/imgui
 
       - name: Download & Extract Android NDK r26d
         run: |
@@ -24,7 +28,6 @@ jobs:
 
       - name: Configure & Build arm64-v8a shared library
         run: |
-          CMAKE_BIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
           cmake -S app/src/main/cpp -B build-arm64 \
             -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$NDK_ROOT/build/cmake/android.toolchain.cmake" \
